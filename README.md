@@ -1,25 +1,27 @@
-# MediarCripto
+# MediarCripto PontePay
 
-Módulo próprio de pagamentos Cripto do Mediarpay, com landing page, checkout público, carteiras Non-Custodial e integração com BTCPay Server/Bitcart. Roda com **GitHub Pages + Supabase**, sem Docker.
+Gateway **non-custodial Pix → stablecoin** para e-commerce e PDV. O repositório mantém o nome `mediarcripto`, mas agora segue o modelo PontePay: o cliente paga Pix em BRL e a liquida diretamente em BRLA/USDC/USDT na smart wallet do lojista.
 
-## Integração com Mediarpay
+## Stack
 
-O MediarCripto usa o mesmo projeto Supabase do Mediarpay. Aplique primeiro a migration base do Mediarpay e depois `supabase/migrations/20260101000001_crypto.sql`. As tabelas `tenants`, `tenant_gateways` e `ledger_entries` são reutilizadas para isolar tenants, guardar keys no Vault e registrar as movimentações no ledger.
+- Next.js 15 App Router, TypeScript estrito e Tailwind CSS
+- Supabase PostgreSQL com RLS, Auth e Realtime
+- Edge Functions `create-charge` e `webhook-onramp`
+- GitHub Pages para export estático, sem Docker
 
-## Funcionalidades
+## Estrutura
 
-- `/crypto`: landing page para aceitar USDT TRC-20/Polygon, USDC e Bitcoin.
-- `/checkout/crypto/:chargeId`: checkout público com QR Code, endereço copiável, cotação de 15 minutos e atualização via Realtime.
-- Painel de gestão: carteiras públicas, links avulsos, API Key, webhook secret e snippet de integração.
-- Modo **Direto**: endereços públicos On-Chain.
-- Modo **Motor Dedicado**: BTCPay Server ou Bitcart com URL, Store ID, API Key e Lightning.
-- `crypto-create-charge` e `crypto-verify-worker`, com webhooks `InvoiceSettled` e `invoice_paid`.
+- `supabase/migrations/001_init_schema.sql`: `merchants`, `charges`, `api_keys`, RLS e Realtime
+- `supabase/functions/create-charge`: autenticação JWT ou `x-api-key` e interface `OnRampProvider`
+- `supabase/functions/webhook-onramp`: HMAC-SHA256, idempotência e webhook da loja
+- `src/lib/smart-wallet.ts`: inicialização client-side da smart wallet
+- `src/app`: login, PDV, checkout público `/checkout?id=...` e dashboard
 
 ## Deploy 100% pelo navegador
 
-1. No Supabase, aplique a migration base do Mediarpay e depois a migration Cripto.
+1. No Supabase, aplique `001_init_schema.sql`.
 2. No GitHub, configure as secrets de Actions com os valores de `.env.example`.
-3. No Supabase, cadastre as secrets das Edge Functions `crypto-create-charge` e `crypto-verify-worker`.
+3. No Supabase, cadastre as secrets das Edge Functions.
 4. Cada push para `main` executa [deploy-pages.yml](.github/workflows/deploy-pages.yml) e [deploy-supabase.yml](.github/workflows/deploy-supabase.yml).
 
-Nenhuma credencial real deve ser versionada. A configuração do Supabase será feita depois, conforme combinado.
+Nenhuma credencial real, private key, seed ou mnemônico deve ser versionada.
