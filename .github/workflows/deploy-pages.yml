@@ -23,18 +23,16 @@ jobs:
         with:
           node-version: 22
       - name: Instalar dependências
-        working-directory: frontend
         run: npm install
-      - name: Compilar frontend
-        working-directory: frontend
+      - name: Exportar Next.js
         run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
+          path: out
   deploy:
     needs: build
     runs-on: ubuntu-latest

@@ -24,25 +24,19 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
-          CRYPTO_CALLBACK_SECRET: ${{ secrets.CRYPTO_CALLBACK_SECRET }}
-          CRYPTO_EVM_RPC_URL: ${{ secrets.CRYPTO_EVM_RPC_URL }}
-          ASAAS_BASE_URL: ${{ secrets.ASAAS_BASE_URL }}
-          STRIPE_BASE_URL: ${{ secrets.STRIPE_BASE_URL }}
-          EFI_BASE_URL: ${{ secrets.EFI_BASE_URL }}
+          ONRAMP_BASE_URL: ${{ secrets.ONRAMP_BASE_URL }}
+          ONRAMP_API_KEY: ${{ secrets.ONRAMP_API_KEY }}
+          ONRAMP_WEBHOOK_SECRET: ${{ secrets.ONRAMP_WEBHOOK_SECRET }}
         run: |
           supabase secrets set \
             SUPABASE_URL="$SUPABASE_URL" \
             SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
             SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
-            APP_BASE_URL="$APP_BASE_URL" \
-            CRYPTO_CALLBACK_SECRET="$CRYPTO_CALLBACK_SECRET" \
-            CRYPTO_EVM_RPC_URL="$CRYPTO_EVM_RPC_URL" \
-            ASAAS_BASE_URL="$ASAAS_BASE_URL" \
-            STRIPE_BASE_URL="$STRIPE_BASE_URL" \
-            EFI_BASE_URL="$EFI_BASE_URL" \
+            ONRAMP_BASE_URL="$ONRAMP_BASE_URL" \
+            ONRAMP_API_KEY="$ONRAMP_API_KEY" \
+            ONRAMP_WEBHOOK_SECRET="$ONRAMP_WEBHOOK_SECRET" \
             --project-ref "$SUPABASE_PROJECT_REF"
-      - name: Publicar crypto-create-charge
-        run: supabase functions deploy crypto-create-charge --project-ref "$SUPABASE_PROJECT_REF"
-      - name: Publicar crypto-verify-worker
-        run: supabase functions deploy crypto-verify-worker --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Publicar create-charge
+        run: supabase functions deploy create-charge --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Publicar webhook-onramp
+        run: supabase functions deploy webhook-onramp --project-ref "$SUPABASE_PROJECT_REF"
